@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: gcp-consumer
+  namespace: leaf-image-management-system
+spec:
+  selector:
+    app: gcp-consumer
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+  type: NodePort  # Changed from LoadBalancer

@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: consumer-ingress-gcp
+  namespace: leaf-image-management-system
+  annotations:
+    kubernetes.io/ingress.allow-http: "true"
+spec:
+  ingressClassName: gce
+  rules:
+  - http:
+      paths:
+      - path: /image-plant/*
+        pathType: Prefix
+        backend:
+          service:
+            name: gcp-consumer
+            port:
+              number: 80

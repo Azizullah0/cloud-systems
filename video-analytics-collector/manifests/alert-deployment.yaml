@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alert
+  template:
+    metadata:
+      labels:
+        app: alert
+    spec:
+      containers:
+      - name: alert
+        image: ccuni/alert-service-2025w
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+        readinessProbe:
+          httpGet:
+            path: /readinessProbe
+            port: 80
+          initialDelaySeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /livenessProbe
+            port: 80
+          initialDelaySeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alert
+spec:
+  selector:
+    app: alert
+  ports:
+  - port: 80
+    targetPort: 80

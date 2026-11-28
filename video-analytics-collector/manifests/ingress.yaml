@@ -1,0 +1,54 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: airport-ingress-final
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+  - http:
+      paths:
+      - path: /alert(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: alert
+            port:
+              number: 80
+      - path: /camera(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: camera
+            port:
+              number: 80
+      - path: /section(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: section
+            port:
+              number: 80
+      - path: /image-analysis(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: image-analysis
+            port:
+              number: 80
+      - path: /face-recognition(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: face-recognition
+            port:
+              number: 80
+      - path: /collector(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: collector
+            port:
+              number: 8080

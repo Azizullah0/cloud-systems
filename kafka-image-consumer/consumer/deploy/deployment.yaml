@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gcp-consumer
+  namespace: leaf-image-management-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gcp-consumer
+  template:
+    metadata:
+      labels:
+        app: gcp-consumer
+    spec:
+      containers:
+      - name: consumer
+        #image: gcp-consumer:CC2
+        #imagePullPolicy: Never  #  for local testing
+        image: gcr.io/consumer-system-2025/gcp-consumer:v1
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+        env:
+        - name: KAFKA_SERVER
+          value: "kafka-service.leaf-image-management-system.svc.cluster.local:9092"
+        - name: MONGODB_HOST
+          value: "mongodb-consumer.leaf-image-management-system.svc.cluster.local"
+        - name: MONGODB_PORT
+          value: "27017"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          failureThreshold: 30

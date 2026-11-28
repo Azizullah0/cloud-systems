@@ -1,0 +1,82 @@
+version: '3.8'
+services:
+  collector:
+    build: ./collector
+    container_name: collector
+    ports:
+      - "31700:8080"  # Expose collector service on host port 31700 mapped to container port 8080
+    environment:
+      - MONGO_URL=mongodb://mongo:27017
+      - MONGODB_DB=collector_db
+      - MONGODB_COLLECTION=frames
+    depends_on:
+      - mongo
+    restart: unless-stopped
+    networks:
+      - backend
+
+  camera1:
+    image: ccuni/camera-service-2025w
+    container_name: camera1
+    restart: unless-stopped
+    ports:
+      - "31100:80"
+    environment:
+      - SECTION_ID=1
+      - POSITION=entry
+    networks:
+      - backend
+    
+  image-analysis:
+    image: ccuni/image-analysis-service-2025w
+    container_name: image-analysis
+    restart: unless-stopped
+    networks:
+      - backend
+
+  face-recognition:
+    image: ccuni/face-recognition-service-2025w
+    container_name: face-recognition
+    restart: unless-stopped
+    networks:
+      - backend
+
+  section:
+    image: ccuni/section-service-2025w
+    container_name: section
+    ports:
+      - "31400:80"
+    environment:
+      - EXTERNAL_MONGODB_URL=mongodb://mongo:27017/
+      - EXTERNAL_MONGODB_DB=ccproject
+      - EXTERNAL_MONGODB_COLLECTION=sections
+    depends_on:
+      - mongo
+    networks:
+      - backend
+  
+  alert:
+    image: ccuni/alert-service-2025w
+    container_name: alert
+    ports:
+      - "31500:80"
+    depends_on:
+      - mongo
+    networks:
+      - backend
+
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - backend
+
+volumes:
+  mongo-data:
+
+networks:
+  backend:
+    driver: bridge

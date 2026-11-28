@@ -1,0 +1,55 @@
+version: '3.8'
+services:
+  zookeeper:
+    image: wurstmeister/zookeeper:latest
+    ports:
+      - "2181:2181"
+    networks:
+      - lims-network
+
+  kafka:
+    image: wurstmeister/kafka:latest
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "9093:9093"  
+    environment:
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,EXTERNAL://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - lims-network
+
+  mongodb-consumer:
+    image: mongo:6
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongodb-consumer-data:/data/db
+    command: mongod --quiet --logpath /dev/null
+    networks:
+      - lims-network
+
+  consumer:
+    build: .
+    depends_on:
+      - kafka
+      - mongodb-consumer
+    ports:
+      - "8080:8080" 
+    environment:
+      KAFKA_SERVER: kafka:9092
+      MONGODB_URI: mongodb://mongodb-consumer:27017/imagedbplantconsumer
+    networks:
+      - lims-network
+
+networks:
+  lims-network:
+    driver: bridge
+
+volumes:
+  mongodb-consumer-data:

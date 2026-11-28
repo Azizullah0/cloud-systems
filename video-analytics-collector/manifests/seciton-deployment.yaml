@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: section
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: section
+  template:
+    metadata:
+      labels:
+        app: section
+    spec:
+      containers:
+      - name: section
+        image: ccuni/section-service-2025w
+        ports:
+        - containerPort: 80
+        env:
+        - name: EXTERNAL_MONGODB_URL
+          value: "mongodb://mongo:27017/"
+        - name: EXTERNAL_MONGODB_DB
+          value: "ccproject"
+        - name: EXTERNAL_MONGODB_COLLECTION
+          value: "sections"
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "300m"
+            memory: "256Mi"
+        readinessProbe:
+          httpGet:
+            path: /readinessProbe
+            port: 80
+          initialDelaySeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /livenessProbe
+            port: 80
+          initialDelaySeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: section
+spec:
+  selector:
+    app: section
+  ports:
+  - port: 80
+    targetPort: 80

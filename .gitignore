@@ -1,0 +1,32 @@
+# Course drop left on disk: lectures, assignment specs, archives, duplicate copies.
+/midterm/
+/final/
+
+# Python
+__pycache__/
+*.py[cod]
+.Python
+.venv/
+venv/
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Generated databases, datasets, and logs
+*.db
+*.sqlite
+*.sqlite3
+*.csv
+logs/
+*.log
+
+# Local bucket config with machine-specific paths
+distributed-key-value-store/config/buckets.json
+
+# Archives
+*.zip
+*.rar
+*.7z
